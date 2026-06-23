@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Carteira Pro - Militão Tech</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen py-10 px-4">
+    <div class="max-w-md mx-auto bg-white p-8 rounded-3xl shadow-2xl border border-slate-100">
+        <h1 class="text-2xl font-black text-slate-800">Carteira Pro</h1>
+        <p class="text-[10px] text-blue-600 font-bold uppercase tracking-widest mb-6">Militão Tech Solutions Premium</p>
+
+        <!-- Saldo -->
+        <div class="bg-slate-900 p-8 rounded-3xl text-white mb-8 text-center shadow-lg shadow-slate-300">
+            <p class="text-slate-400 text-xs uppercase tracking-tighter mb-1">Saldo em caixa</p>
+            <h2 id="saldoTotal" class="text-5xl font-black">R$ 0,00</h2>
+        </div>
+
+        <!-- Formulario -->
+        <div class="space-y-3 mb-8">
+            <input type="number" id="valor" class="w-full p-4 border rounded-2xl bg-slate-50 outline-none focus:ring-2 focus:ring-blue-500" placeholder="Valor (R$)">
+            <select id="categoria" class="w-full p-4 border rounded-2xl bg-slate-50 outline-none text-slate-600">
+                <option value="Serviço">Serviço</option>
+                <option value="Combustível">Combustível</option>
+                <option value="Material">Material</option>
+                <option value="Alimentação">Alimentação</option>
+            </select>
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="adicionar(1)" class="bg-green-500 text-white py-4 rounded-2xl font-bold hover:bg-green-600 transition active:scale-95">Receita (+)</button>
+                <button onclick="adicionar(-1)" class="bg-red-500 text-white py-4 rounded-2xl font-bold hover:bg-red-600 transition active:scale-95">Despesa (-)</button>
+            </div>
+        </div>
+
+        <ul id="historico" class="space-y-3"></ul>
+
+        <button onclick="zerar()" class="w-full mt-8 text-xs text-slate-400 hover:text-red-500 transition">Zerar dados do mês</button>
+    </div>
+
+    <script>
+        let transacoes = JSON.parse(localStorage.getItem('financas') || '[]');
+        
+        function atualizar() {
+            const lista = document.getElementById('historico');
+            lista.innerHTML = '';
+            let total = 0;
+            
+            transacoes.forEach((t, i) => {
+                total += t.valor;
+                lista.innerHTML += `
+                    <li class="flex justify-between items-center p-3 bg-slate-50 rounded-xl text-sm">
+                        <div>
+                            <p class="font-bold text-slate-700">${t.cat}</p>
+                            <p class="text-[10px] text-slate-400">${t.data}</p>
+                        </div>
+                        <span class="font-black ${t.valor > 0 ? 'text-green-600' : 'text-red-600'}">
+                            ${t.valor > 0 ? '+' : ''}R$ ${t.valor.toFixed(2)}
+                        </span>
+                    </li>`;
+            });
+            document.getElementById('saldoTotal').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            localStorage.setItem('financas', JSON.stringify(transacoes));
+        }
+
+        function adicionar(tipo) {
+            const v = parseFloat(document.getElementById('valor').value);
+            const cat = document.getElementById('categoria').value;
+            if(!v) return;
+            
+            transacoes.unshift({ 
+                valor: v * tipo, 
+                cat: cat, 
+                data: new Date().toLocaleDateString('pt-BR') 
+            });
+            document.getElementById('valor').value = '';
+            atualizar();
+        }
+
+        function zerar() { if(confirm('Zerar tudo?')) { transacoes = []; atualizar(); } }
+        atualizar();
+    </script>
+</body>
+</html>
